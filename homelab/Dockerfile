@@ -28,5 +28,9 @@ RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache
  && ./release/verify-binary.sh /out/navidrome
 
 FROM deluan/navidrome:0.65.0
-RUN apk upgrade --no-cache
+# O pacote sqlite é só o comando de terminal: o Navidrome traz o SQLite compilado
+# no binário. Removê-lo tira da imagem as CVEs desse pacote.
+RUN apk upgrade --no-cache \
+ && apk del --no-cache sqlite \
+ && ! apk info -e sqlite
 COPY --from=build /out/navidrome /app/navidrome
